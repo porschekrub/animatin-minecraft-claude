@@ -266,7 +266,7 @@ public final class FirstPersonAnimator {
                 if (off != null && other.isEmpty()) {
                     Vector3f along = new Vector3f(pts.grip()).lerp(pts.tip(), 0.12f + 0.88f * off[0]);
                     // (the palm under the item and a little behind it, so neither the hand nor the arm hides what is shown)
-                    Vector3f at = Arm.toRoot(model, along.x, along.y, along.z).add(0, -0.085f, -0.035f);
+                    Vector3f at = Arm.toRoot(model, along.x, along.y, along.z).add(0, -0.16f, -0.10f);
                     // (it comes in from below its own side of the screen, steeply, so the forearm stays low)
                     Vector3f from = new Vector3f(-s * 0.62f, -1.05f, -0.62f);
                     Arm.draw(ps, buf, light, p, !right, from.lerp(at, off[1]), Arm.restOuter(-s));

@@ -8,27 +8,26 @@ package com.lifelikemotion.client.fp;
 public final class Clips {
     private Clips() {}
 
-    /** sword, first of the combo: drawn back to the right (a beat to load it), then a swipe down and across to the
-     *  left, reaching out as it cuts, the arm following through before it comes home */
+    /** sword, first of the combo: a flat swipe right to left across the screen, the blade laid over and pointing the way it goes */
     public static final Clip SLASH_A = Clip.arm(
             0.00f, 0f, 0f, 0f, 0f, 0f, 0f, 0f,
-            0.22f, -8f, 6f, -6f, -18f, 10f, -0.03f, 0.05f,
-            0.32f, -9f, 6f, -8f, -20f, 12f, -0.03f, 0.06f,
-            0.42f, 8f, 0f, 14f, 40f, 18f, 0.08f, 0.03f,
-            0.52f, 24f, -4f, 28f, 70f, 16f, 0.12f, -0.01f,
-            0.62f, 27f, -4f, 30f, 72f, 12f, 0.11f, -0.02f,
-            0.84f, 3f, 0f, 3f, 6f, 1f, 0.01f, 0f,
+            0.18f, -4f, 2f, -24f, 62f, 20f, 0f, -0.01f,
+            0.28f, -5f, 2f, -26f, 64f, 20f, 0f, -0.01f,
+            0.40f, 6f, 0f, 14f, 68f, 22f, 0.06f, 0.02f,
+            0.50f, 12f, -2f, 38f, 72f, 22f, 0.06f, 0.05f,
+            0.60f, 14f, -2f, 42f, 74f, 22f, 0.05f, 0.05f,
+            0.82f, -2f, 0f, -3f, -2f, -1f, 0f, 0f,
             1.00f, 0f, 0f, 0f, 0f, 0f, 0f, 0f);
 
-    /** sword, second of the combo: the backhand, cocked up over to the left and cut back across to the right, the blade
-     *  kept on screen the whole way */
+    /** sword, second of the combo: the backhand, cocked over to the left with the blade laid that way, then cut back
+     *  across to the right, the blade turning up as it goes (it stays on screen the whole way) */
     public static final Clip SLASH_B = Clip.arm(
             0.00f, 0f, 0f, 0f, 0f, 0f, 0f, 0f,
-            0.22f, 26f, -2f, 20f, -30f, 24f, 0.04f, 0.06f,
-            0.32f, 28f, -2f, 22f, -32f, 26f, 0.04f, 0.07f,
-            0.42f, 16f, -4f, 8f, -44f, 30f, 0.12f, 0.05f,
-            0.52f, 2f, -6f, -6f, -50f, 30f, 0.14f, 0.02f,
-            0.62f, -1f, -6f, -8f, -48f, 28f, 0.12f, 0.01f,
+            0.22f, 24f, -2f, 18f, 30f, 20f, 0.04f, 0.06f,
+            0.32f, 26f, -2f, 20f, 32f, 22f, 0.04f, 0.07f,
+            0.42f, 14f, -4f, 6f, 0f, 26f, 0.12f, 0.05f,
+            0.52f, 1f, -6f, -6f, -34f, 26f, 0.14f, 0.02f,
+            0.62f, -2f, -6f, -8f, -42f, 24f, 0.12f, 0.01f,
             0.84f, 0f, 0f, -1f, -6f, 3f, 0.01f, 0f,
             1.00f, 0f, 0f, 0f, 0f, 0f, 0f, 0f);
 
