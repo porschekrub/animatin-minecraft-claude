@@ -31,7 +31,7 @@ public final class SwingFx {
     // ------------------------------------------------------------------ the strike: when it lands, how the camera moves
     /** where in each swing it lands (0..1), and the camera's kick then (pitch, yaw, roll, in degrees a second) */
     static float impact(Clip c) {
-        if (c == Clips.SLASH_A || c == Clips.SLASH_B) return 0.42f;
+        if (c == Clips.SLASH_A || c == Clips.SLASH_B) return 0.47f;
         if (c == Clips.STAB) return 0.38f;
         if (c == Clips.AXE_HIT) return 0.50f;
         if (c == Clips.HACK) return 0.50f;
@@ -88,9 +88,9 @@ public final class SwingFx {
         float k = (float) (double) LMConfig.FP_CAMERA.get();
         if (k > 0) {
             freezeFrom = now;
-            freezeTo = now + 1.6f;                                            // 80 ms
-            Camera.shake = Math.max(Camera.shake, 1);
-            Camera.kick(-40, 0, 0);
+            freezeTo = now + 2.2f;                                            // 110 ms of slow motion
+            Camera.shake = Math.max(Camera.shake, 0.6f);
+            Camera.kick(-18, 0, 0);
         }
         var p = mc.player;
         if (p == null || target == null || k <= 0) return;
@@ -105,18 +105,27 @@ public final class SwingFx {
                     (r.nextDouble() - 0.5) * 0.7 - look.x * 0.2, r.nextDouble() * 0.45, (r.nextDouble() - 0.5) * 0.7 - look.z * 0.2);
     }
 
-    /** the swing's own clock: stands still for the freeze */
+    /** how fast the swing still moves at the moment it hits (it then eases back up to full speed) */
+    static final float HIT_SLOW = 0.08f;
+
+    /**
+     * The swing's own clock: on a hit it almost stops, then eases back to full speed over the freeze (speed rises
+     * as HIT_SLOW + (1 - HIT_SLOW) x², so there is no jolt when it picks up again).
+     */
     static float clock(float now, float since) {
-        if (freezeFrom < since) return now;
-        if (now < freezeFrom) return now;
-        if (now < freezeTo) return freezeFrom;
-        return now - (freezeTo - freezeFrom);
+        if (freezeFrom < since || now < freezeFrom) return now;
+        float len = freezeTo - freezeFrom;
+        if (now < freezeTo) {
+            float x = (now - freezeFrom) / len;
+            return freezeFrom + len * (HIT_SLOW * x + (1 - HIT_SLOW) * x * x * x / 3);
+        }
+        return now - len * (1 - (HIT_SLOW + (1 - HIT_SLOW) / 3));
     }
 
     // ------------------------------------------------------------------ the trail behind a blade
     /** where in each swing the blade leaves a trail (from, to), or null */
     static float[] trailWindow(Clip c) {
-        if (c == Clips.SLASH_A || c == Clips.SLASH_B) return new float[]{0.28f, 0.58f};
+        if (c == Clips.SLASH_A || c == Clips.SLASH_B) return new float[]{0.34f, 0.62f};
         if (c == Clips.AXE_HIT) return new float[]{0.38f, 0.6f};
         if (c == Clips.STAB) return new float[]{0.24f, 0.42f};
         if (c == Clips.CHOP) return new float[]{0.4f, 0.58f};

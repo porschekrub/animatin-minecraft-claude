@@ -80,7 +80,7 @@ public final class Stance {
         // while swinging or using something the carry poses give way, so the swing starts from the hand
         float moveK = 1 - busy * 0.9f;
         // (x s: both hands sway the same way, and pump in turn)
-        float step = Mth.sin(phase) * s, lift = Math.abs(Mth.cos(phase));
+        float step = Mth.sin(phase) * s, lift = 0.5f + 0.5f * Mth.cos(2 * phase);
         float breath = Mth.sin(t * 0.08f);
         float[] out = new float[6];
         for (int i = 0; i < 6; i++) {

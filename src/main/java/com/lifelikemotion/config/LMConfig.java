@@ -27,7 +27,7 @@ public final class LMConfig {
     public static final ForgeConfigSpec.BooleanValue MOBS_ENABLED;
     public static final ForgeConfigSpec.DoubleValue MOBS_INTENSITY;
     // 3D items
-    public static final ForgeConfigSpec.BooleanValue ITEMS_3D_PACK_ADDED;
+    public static final ForgeConfigSpec.BooleanValue ITEMS_3D_ENABLED;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -69,8 +69,8 @@ public final class LMConfig {
         b.pop();
 
         b.comment("3D items come as a built-in resource pack: Options → Resource Packs → \"Lifelike 3D Items\"").push("items3d");
-        ITEMS_3D_PACK_ADDED = b.comment("Set once the pack has been switched on for you the first time (it is not switched on again if you turn it off)")
-                .define("packAddedOnce", false);
+        ITEMS_3D_ENABLED = b.comment("Hold 3D models instead of flat items (keeps the pack switched on every time the game starts)")
+                .define("enabled", true);
         b.pop();
         SPEC = b.build();
     }

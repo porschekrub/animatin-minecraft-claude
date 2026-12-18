@@ -21,7 +21,8 @@ public final class Flourishes {
     /** a sound at a point (0..1) in a move */
     public record Cue(float at, net.minecraft.sounds.SoundEvent sound, float volume, float pitch) {}
 
-    /** laid flat across in front of you, your other hand runs along the blade to the tip, tilted to catch the light, then spun home */
+    /** laid flat across in front of you, your other hand runs along the blade to the tip (from underneath, so the blade
+     *  stays in view), tilted to catch the light, then flicked back upright */
     public static final Move SWORD_INSPECT = new Move("sword_inspect", Clip.of(
             0.00f, 0, 0, 0, 0, 0, 0,
             0.09f, -0.12f, 0.09f, 0.05f, 6, 22, 68,
@@ -32,21 +33,21 @@ public final class Flourishes {
             0.5f, -0.17f, 0.14f, 0.07f, 14, 38, 88,
             0.53f, -0.17f, 0.135f, 0.07f, 11, 34, 84,
             0.62f, -0.17f, 0.14f, 0.07f, 12, 36, 86,
-            0.67f, -0.18f, 0.12f, 0.06f, 4, 20, 140,
-            0.71f, -0.17f, 0.1f, 0.05f, 0, 8, 230,
-            0.75f, -0.16f, 0.07f, 0.04f, -2, 2, 265,
-            0.79f, -0.014f, 0.03f, 0.02f, -2, 0, 340,
-            0.84f, 0, -0.012f, 0, 2, 0, 364,
-            0.9f, 0, 0.004f, 0, 0, 0, 359,
-            1.00f, 0, 0, 0, 0, 0, 360), 84, null, Clip.of(
+            0.67f, -0.18f, 0.16f, 0.07f, 4, 32, 96,
+            0.73f, -0.11f, 0.08f, 0.05f, 6, 18, 46,
+            0.79f, -0.03f, 0.01f, 0.02f, 2, 4, -7,
+            0.86f, 0, -0.008f, 0, 0, 0, 3,
+            0.93f, 0, 0.002f, 0, 0, 0, -1,
+            1.00f, 0, 0, 0, 0, 0, 0), 84, null, Clip.of(
             0.00f, 0, 0, 0, 0, 0, 0,
             0.15f, 0.1f, 0, 0, 0, 0, 0,
             0.2f, 0.1f, 1, 0, 0, 0, 0,
             0.37f, 1, 1, 0, 0, 0, 0,
             0.42f, 1, 0, 0, 0, 0, 0,
-            1.00f, 1, 0, 0, 0, 0, 0), new Cue[]{new Cue(0.12f, net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_IRON, 0.5f, 1.3f), new Cue(0.21f, net.minecraft.sounds.SoundEvents.BRUSH_GENERIC, 0.6f, 1.7f), new Cue(0.46f, net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_NETHERITE, 0.45f, 1.4f), new Cue(0.68f, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP, 0.25f, 1.8f), new Cue(0.76f, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP, 0.3f, 1.6f), new Cue(0.84f, net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_IRON, 0.4f, 1.6f)});
+            1.00f, 1, 0, 0, 0, 0, 0), new Cue[]{new Cue(0.12f, net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_IRON, 0.5f, 1.3f), new Cue(0.21f, net.minecraft.sounds.SoundEvents.BRUSH_GENERIC, 0.6f, 1.7f), new Cue(0.46f, net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_NETHERITE, 0.45f, 1.4f), new Cue(0.71f, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP, 0.3f, 1.7f), new Cue(0.8f, net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_IRON, 0.4f, 1.6f)});
 
-    /** laid across in front of you, your other hand polishes the head, tilted to catch the light, then spun home */
+    /** laid across in front of you, your other hand polishes the head from underneath, tilted to catch the light, then
+     *  flicked back upright */
     public static final Move TOOL_INSPECT = new Move("tool_inspect", Clip.of(
             0.00f, 0, 0, 0, 0, 0, 0,
             0.09f, -0.06f, 0.09f, 0.05f, 6, 22, 64,
@@ -57,13 +58,12 @@ public final class Flourishes {
             0.5f, -0.11f, 0.14f, 0.07f, 14, 38, 84,
             0.53f, -0.11f, 0.135f, 0.07f, 11, 34, 80,
             0.62f, -0.11f, 0.14f, 0.07f, 12, 36, 82,
-            0.67f, -0.12f, 0.12f, 0.06f, 4, 20, 136,
-            0.71f, -0.11f, 0.1f, 0.05f, 0, 8, 226,
-            0.75f, -0.1f, 0.07f, 0.04f, -2, 2, 265,
-            0.79f, -0.008f, 0.03f, 0.02f, -2, 0, 340,
-            0.84f, 0, -0.012f, 0, 2, 0, 364,
-            0.9f, 0, 0.004f, 0, 0, 0, 359,
-            1.00f, 0, 0, 0, 0, 0, 360), 84, null, Clip.of(
+            0.67f, -0.12f, 0.16f, 0.07f, 4, 32, 92,
+            0.73f, -0.07f, 0.08f, 0.05f, 6, 18, 44,
+            0.79f, -0.02f, 0.01f, 0.02f, 2, 4, -7,
+            0.86f, 0, -0.008f, 0, 0, 0, 3,
+            0.93f, 0, 0.002f, 0, 0, 0, -1,
+            1.00f, 0, 0, 0, 0, 0, 0), 84, null, Clip.of(
             0.00f, 0, 0, 0, 0, 0, 0,
             0.15f, 0.9f, 0, 0, 0, 0, 0,
             0.2f, 0.9f, 1, 0, 0, 0, 0,
@@ -73,7 +73,7 @@ public final class Flourishes {
             0.36f, 0.98f, 1, 0, 0, 0, 0,
             0.4f, 0.9f, 1, 0, 0, 0, 0,
             0.44f, 0.9f, 0, 0, 0, 0, 0,
-            1.00f, 0.9f, 0, 0, 0, 0, 0), new Cue[]{new Cue(0.12f, net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_IRON, 0.5f, 1.1f), new Cue(0.24f, net.minecraft.sounds.SoundEvents.BRUSH_GENERIC, 0.6f, 1.4f), new Cue(0.32f, net.minecraft.sounds.SoundEvents.BRUSH_GENERIC, 0.6f, 1.5f), new Cue(0.46f, net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_IRON, 0.45f, 1), new Cue(0.68f, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP, 0.25f, 1.6f), new Cue(0.76f, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP, 0.3f, 1.4f), new Cue(0.84f, net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_IRON, 0.4f, 1.3f)});
+            1.00f, 0.9f, 0, 0, 0, 0, 0), new Cue[]{new Cue(0.12f, net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_IRON, 0.5f, 1.1f), new Cue(0.24f, net.minecraft.sounds.SoundEvents.BRUSH_GENERIC, 0.6f, 1.4f), new Cue(0.32f, net.minecraft.sounds.SoundEvents.BRUSH_GENERIC, 0.6f, 1.5f), new Cue(0.46f, net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_IRON, 0.45f, 1), new Cue(0.71f, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP, 0.3f, 1.5f), new Cue(0.8f, net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_IRON, 0.4f, 1.3f)});
 
     /** flicked up into the air, spinning twice, caught with a dip, twirled and pointed ahead */
     public static final Move SWORD_TOSS = new Move("sword_toss", Clip.of(
