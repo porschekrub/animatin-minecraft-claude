@@ -228,6 +228,20 @@ public final class FirstPersonAnimator {
         Follow.apply(ps, fh, q, pre[fh], preW[fh], q == null ? null : lastClip[fh], s, partial);
         wrist(ps, p, s, kind, partial);
         float size = size(kind);
+        // the ready grip: a blade or tool stands up out of the fist, across the forearm, instead of carrying on in a
+        // line from it (eased out while a swing, a show-off move or eating takes the hand)
+        float hw = holdWeight(fh, kind, eating, fh == 0 ? Flourish.weight(partial) : 0, partial);
+        if (hw > 0.001f) {
+            ps.pushPose();
+            ps.scale(size, size, size);
+            Object[] mpH = Arm.modelPose(ps, p, stack, right);
+            ps.popPose();
+            Vector3f gH = Arm.points((net.minecraft.client.resources.model.BakedModel) mpH[0], stack, kind).grip();
+            Vector4f c = new Vector4f(gH, 1);
+            ((Matrix4f) mpH[1]).transform(c);
+            new Matrix4f(ps.last().pose()).invert().transform(c);
+            Clip.apply(ps, new float[]{0, 0, 0, HOLD_PITCH * hw, 0, HOLD_ROLL * hw}, s, 1, s * c.x, c.y, c.z);
+        }
         // a show-off move that throws the item: the hand stays where it is (and the fist closes round where the grip
         // was), the item flies on its own
         float[] thrown = hand(p, right) && !eating ? Flourish.itemPose(partial) : null;
@@ -282,6 +296,36 @@ public final class FirstPersonAnimator {
             Matrix4f after = new Matrix4f(afterSwing).invert().mul(model);
             SwingFx.trail(ps, buf, lastClip[h], lastU[h], s, k, base, after, pts, stack);
         }
+    }
+
+    /** the ready grip's turn about the grip (degrees): leant upright (roll) and tipped a little away from you (pitch) */
+    public static float HOLD_ROLL = -40, HOLD_PITCH = 14;
+    /** how much of the ready grip each hand shows (eased), the swing's share of the hand (0..1), and when it was last stepped */
+    static final float[] holdW = {1, 1}, holdEnv = new float[2], holdT = {Float.NaN, Float.NaN};
+
+    /** how much of the ready grip to show: all of it at rest with a tool, none while a swing, a show-off move or eating has the hand */
+    static float holdWeight(int h, ItemKind kind, boolean eating, float showing, float partial) {
+        float target = kind.tool() && kind != ItemKind.ROD && !eating ? (1 - holdEnv[h]) * (1 - showing) : 0;
+        float now = Motion.ticks + partial;
+        if (testSwing != null || Flourish.testMove != null || Float.isNaN(holdT[h])) {
+            holdW[h] = target;
+        } else {
+            float dt = Mth.clamp(now - holdT[h], 0, 2);
+            // (eased, so a swing cut short by the next one never makes the grip jump)
+            holdW[h] += (target - holdW[h]) * (1 - (float) Math.exp(-dt / 1.1f));
+        }
+        holdT[h] = now;
+        float w = Mth.clamp(holdW[h], 0, 1);
+        return w * w * (3 - 2 * w);
+    }
+
+    /** a swing's hold on the hand: rises over its wind-up, falls over its settle (0 at rest) */
+    static float swingEnv(float u, boolean ramp0, boolean ramp1) {
+        float e = 1;
+        if (ramp0 && u < 0.24f) e = Math.min(e, u / 0.24f);
+        if (ramp1 && u > 0.76f) e = Math.min(e, (1 - u) / 0.24f);
+        e = Mth.clamp(e, 0, 1);
+        return e * e * (3 - 2 * e);
     }
 
     /** how big a held thing is drawn: tools and weapons big, small things (snowballs, food...) near the game's size */
@@ -369,6 +413,7 @@ public final class FirstPersonAnimator {
             lastClip[h] = c;
             lastU[h] = testSwing;
             preW[h] = 0;
+            holdEnv[h] = swingEnv(testSwing, true, true);
             return c.sample(testSwing);
         }
         float[] q = null;
@@ -388,7 +433,9 @@ public final class FirstPersonAnimator {
                 }
                 u = (a % n) / n;
                 // (round and round without stopping at rest between strokes; the first and the last ease in and out)
-                q = c.sample(u, a >= n, Motion.mineStart + a - a % n + n < end - 0.01f);
+                boolean fromLoop = a >= n, intoLoop = Motion.mineStart + a - a % n + n < end - 0.01f;
+                q = c.sample(u, fromLoop, intoLoop);
+                holdEnv[h] = swingEnv(u, !fromLoop, !intoLoop);
                 playing = c;
             }
         }
@@ -408,6 +455,7 @@ public final class FirstPersonAnimator {
                 }
                 u = age / n;
                 q = c.sample(u);
+                holdEnv[h] = swingEnv(u, true, true);
                 playing = c;
             }
         }
@@ -418,6 +466,10 @@ public final class FirstPersonAnimator {
             float b = Mth.clamp((now - fromAt[h]) / BLEND, 0, 1);
             b = b * b * b * (b * (b * 6 - 15) + 10);
             if (b < 1) {
+                // (flowing out of a swing that was still under way: it keeps its hold on the hand meanwhile)
+                float away = 0;
+                for (float v : fromPose[h]) away = Math.max(away, Math.abs(v));
+                if (away > 1) holdEnv[h] = Math.max(holdEnv[h], 1 - b);
                 if (fromArm[h] == playing.arm) for (int i = 0; i < q.length; i++) q[i] = Mth.lerp(b, fromPose[h][i], q[i]);
                 else {
                     pre[h] = java.util.Arrays.copyOf(fromPose[h], fromArm[h] ? 7 : 6);
@@ -426,6 +478,7 @@ public final class FirstPersonAnimator {
             }
         }
         if (q == null) {
+            holdEnv[h] = 0;
             java.util.Arrays.fill(lastPose[h], 0);
             lastArm[h] = false;
             lastClip[h] = null;
