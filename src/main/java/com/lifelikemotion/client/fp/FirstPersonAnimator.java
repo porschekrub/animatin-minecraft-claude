@@ -161,7 +161,7 @@ public final class FirstPersonAnimator {
 
     // ------------------------------------------------------------------ an empty hand: fists up
     /** where an empty hand's fist rests (x toward its side, y up, z toward you), and the off hand's guard beside a held item */
-    public static float[] FIST = {0.30f, -0.32f, -0.70f}, GUARD = {0.56f, -0.42f, -0.68f};
+    public static float[] FIST = {0.30f, -0.25f, -0.66f}, GUARD = {0.56f, -0.36f, -0.66f};
 
     static void emptyArm(PoseStack ps, MultiBufferSource buf, int light, AbstractClientPlayer p, boolean right, float equip,
                          boolean guard, float partial) {
@@ -231,6 +231,7 @@ public final class FirstPersonAnimator {
         // the ready grip: a blade or tool stands up out of the fist, across the forearm, instead of carrying on in a
         // line from it (eased out while a swing, a show-off move or eating takes the hand)
         float hw = holdWeight(fh, kind, eating, fh == 0 ? Flourish.weight(partial) : 0, partial);
+        float ew = eatWeight(fh, eating, partial);
         if (hw > 0.001f) {
             ps.pushPose();
             ps.scale(size, size, size);
@@ -269,9 +270,9 @@ public final class FirstPersonAnimator {
                 // a bowl or a bucket is held in both hands, one at each side (the free hand, if it is free)
                 Vector3f a = Arm.toRoot(model, pts.lo().x, pts.lo().y, pts.lo().z), b = Arm.toRoot(model, pts.hi().x, pts.hi().y, pts.hi().z);
                 boolean aMine = a.x * s > b.x * s;
-                Arm.draw(ps, buf, light, p, right, aMine ? a : b, outer(afterSwing, s));
+                Arm.draw(ps, buf, light, p, right, aMine ? a : b, outer(afterSwing, s), 1 - ew);
                 ItemStack other = right == (p.getMainArm() == HumanoidArm.RIGHT) ? p.getOffhandItem() : p.getMainHandItem();
-                if (other.isEmpty()) Arm.draw(ps, buf, light, p, !right, aMine ? b : a, Arm.restOuter(-s));
+                if (other.isEmpty()) Arm.draw(ps, buf, light, p, !right, aMine ? b : a, Arm.restOuter(-s), 1 - ew);
             } else {
                 Vector3f g = pts.grip();
                 Vector3f fist = Arm.toRoot(handModel, g.x, g.y, g.z);
@@ -279,7 +280,7 @@ public final class FirstPersonAnimator {
                 // grip and the handle runs out behind it (above and below), instead of the handle poking through the hand
                 fist.add(new Vector3f(fist).negate().normalize().mul(GRIP_FRONT));
                 if (!LMConfig.FP_ARMS_WITH_ITEMS.get() && !eating) fist.y -= 0.7f * (1 - showing);
-                Arm.draw(ps, buf, light, p, right, fist, outer(afterSwing, s));
+                Arm.draw(ps, buf, light, p, right, fist, outer(afterSwing, s), 1 - ew);
                 // a show-off move with your other hand on it (running along a blade, polishing a head), if it's free
                 float[] off = hand(p, right) && !eating ? Flourish.offHand(partial) : null;
                 ItemStack other = right == (p.getMainArm() == HumanoidArm.RIGHT) ? p.getOffhandItem() : p.getMainHandItem();
@@ -309,6 +310,19 @@ public final class FirstPersonAnimator {
     public static float GRIP_FRONT = 0.09f;
     /** how much of the ready grip each hand shows (eased), the swing's share of the hand (0..1), and when it was last stepped */
     static final float[] holdW = {1, 1}, holdEnv = new float[2], holdT = {Float.NaN, Float.NaN};
+
+    /** how far each hand's arm has gone over to eating (eased, 0..1), and when it was last stepped */
+    static final float[] eatW = new float[2], eatT = {Float.NaN, Float.NaN};
+
+    static float eatWeight(int h, boolean eating, float partial) {
+        float now = Motion.ticks + partial;
+        float target = eating ? 1 : 0;
+        if (Float.isNaN(eatT[h]) || testSwing != null) eatW[h] = target;
+        else eatW[h] += (target - eatW[h]) * (1 - (float) Math.exp(-Mth.clamp(now - eatT[h], 0, 2) / 1.6f));
+        eatT[h] = now;
+        float w = Mth.clamp(eatW[h], 0, 1);
+        return w * w * (3 - 2 * w);
+    }
 
     /** how much of the ready grip to show: all of it at rest with a tool, none while a swing, a show-off move or eating has the hand */
     static float holdWeight(int h, ItemKind kind, boolean eating, float showing, float partial) {

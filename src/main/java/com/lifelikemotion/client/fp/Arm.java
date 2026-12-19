@@ -91,8 +91,20 @@ public final class Arm {
      * toward {@code outer} (where the back of the hand faces as the wrist turns).
      */
     static void draw(PoseStack ps, MultiBufferSource buf, int light, AbstractClientPlayer p, boolean right, Vector3f fist, Vector3f outer) {
+        draw(ps, buf, light, p, right, fist, outer, 1);
+    }
+
+    /**
+     * the shoulder low at the side and nearer the screen, for food brought up to your mouth: from behind you the arm
+     * would lie across the bottom of the screen and hide what you eat
+     */
+    public static float EX = 1.06f, EY = -1.0f, EZ = -0.32f;
+
+    /** as {@link #draw}, the shoulder {@code forward} (0..1) of the way from the eating shoulder to the usual one */
+    static void draw(PoseStack ps, MultiBufferSource buf, int light, AbstractClientPlayer p, boolean right, Vector3f fist, Vector3f outer,
+                     float forward) {
         float s = right ? 1 : -1;
-        Vector3f shoulder = new Vector3f(s * SX, SY, SZ);
+        Vector3f shoulder = new Vector3f(s * EX, EY, EZ).lerp(new Vector3f(s * SX, SY, SZ), forward);
         Vector3f y = new Vector3f(fist).sub(shoulder).normalize();          // down the arm, toward the fist
         Quaternionf qv = vanilla(s);
         Quaternionf q = new Quaternionf().rotationTo(qv.transform(new Vector3f(0, 1, 0)), y).mul(qv);
