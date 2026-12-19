@@ -87,8 +87,20 @@ public final class Arm {
      * toward {@code outer} (where the back of the hand faces as the wrist turns).
      */
     static void draw(PoseStack ps, MultiBufferSource buf, int light, AbstractClientPlayer p, boolean right, Vector3f fist, Vector3f outer) {
+        draw(ps, buf, light, p, right, fist, outer, 0);
+    }
+
+    /**
+     * the shoulder for a ready grip (see {@link FirstPersonAnimator#HOLD_PITCH}): lower and back behind the hand, so the
+     * forearm runs forward into the scene and the blade stands up across it, as in a first-person game
+     */
+    public static float RX = 0.90f, RY = -0.65f, RZ = 0.25f;
+
+    /** as {@link #draw}, the shoulder moved by {@code ready} (0..1) toward where it is for a ready grip */
+    static void draw(PoseStack ps, MultiBufferSource buf, int light, AbstractClientPlayer p, boolean right, Vector3f fist, Vector3f outer,
+                     float ready) {
         float s = right ? 1 : -1;
-        Vector3f shoulder = new Vector3f(s * SX, SY, SZ);
+        Vector3f shoulder = new Vector3f(s * SX, SY, SZ).lerp(new Vector3f(s * RX, RY, RZ), ready);
         Vector3f y = new Vector3f(fist).sub(shoulder).normalize();          // down the arm, toward the fist
         Quaternionf qv = vanilla(s);
         Quaternionf q = new Quaternionf().rotationTo(qv.transform(new Vector3f(0, 1, 0)), y).mul(qv);

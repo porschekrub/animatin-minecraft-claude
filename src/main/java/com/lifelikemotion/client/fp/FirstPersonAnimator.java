@@ -276,7 +276,7 @@ public final class FirstPersonAnimator {
                 Vector3f g = pts.grip();
                 Vector3f fist = Arm.toRoot(handModel, g.x, g.y, g.z);
                 if (!LMConfig.FP_ARMS_WITH_ITEMS.get() && !eating) fist.y -= 0.7f * (1 - showing);
-                Arm.draw(ps, buf, light, p, right, fist, outer(afterSwing, s));
+                Arm.draw(ps, buf, light, p, right, fist, outer(afterSwing, s), hw);
                 // a show-off move with your other hand on it (running along a blade, polishing a head), if it's free
                 float[] off = hand(p, right) && !eating ? Flourish.offHand(partial) : null;
                 ItemStack other = right == (p.getMainArm() == HumanoidArm.RIGHT) ? p.getOffhandItem() : p.getMainHandItem();
@@ -298,8 +298,8 @@ public final class FirstPersonAnimator {
         }
     }
 
-    /** the ready grip's turn about the grip (degrees): leant upright (roll) and its tip tipped away from you, into the scene (pitch) */
-    public static float HOLD_ROLL = -36, HOLD_PITCH = -16;
+    /** the ready grip's turn about the grip (degrees): the blade raised up out of the fist (pitch), and leant (roll) */
+    public static float HOLD_ROLL = 0, HOLD_PITCH = 25;
     /** how much of the ready grip each hand shows (eased), the swing's share of the hand (0..1), and when it was last stepped */
     static final float[] holdW = {1, 1}, holdEnv = new float[2], holdT = {Float.NaN, Float.NaN};
 
