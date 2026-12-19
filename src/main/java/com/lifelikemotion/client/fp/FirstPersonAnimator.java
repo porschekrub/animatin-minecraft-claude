@@ -308,6 +308,8 @@ public final class FirstPersonAnimator {
     public static float HOLD_X = -0.07f, HOLD_Y = -0.05f;
     /** how far in front of the handle the fist sits (blocks, toward you) */
     public static float GRIP_FRONT = 0.09f;
+    /** how much of the ready grip a tool keeps while it works (0..1) */
+    public static float WORK_HOLD = 0.7f;
     /** how much of the ready grip each hand shows (eased), the swing's share of the hand (0..1), and when it was last stepped */
     static final float[] holdW = {1, 1}, holdEnv = new float[2], holdT = {Float.NaN, Float.NaN};
 
@@ -326,7 +328,11 @@ public final class FirstPersonAnimator {
 
     /** how much of the ready grip to show: all of it at rest with a tool, none while a swing, a show-off move or eating has the hand */
     static float holdWeight(int h, ItemKind kind, boolean eating, float showing, float partial) {
-        float target = kind.tool() && kind != ItemKind.ROD && !eating ? (1 - holdEnv[h]) * (1 - showing) : 0;
+        // (at work, digging, chopping, mining, hoeing, the tool keeps most of the grip, so its head stays up instead
+        // of drooping down toward the ground with each stroke; a fight takes the hand right over)
+        Clip c = lastClip[h];
+        boolean work = c == Clips.CHOP || c == Clips.MINE || c == Clips.DIG || c == Clips.TILL;
+        float target = kind.tool() && kind != ItemKind.ROD && !eating ? (1 - holdEnv[h] * (work ? 1 - WORK_HOLD : 1)) * (1 - showing) : 0;
         float now = Motion.ticks + partial;
         if (testSwing != null || Flourish.testMove != null || Float.isNaN(holdT[h])) {
             holdW[h] = target;
