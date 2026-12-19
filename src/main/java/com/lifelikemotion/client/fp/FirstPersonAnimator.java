@@ -279,7 +279,7 @@ public final class FirstPersonAnimator {
                 // grip and the handle runs out behind it (above and below), instead of the handle poking through the hand
                 fist.add(new Vector3f(fist).negate().normalize().mul(GRIP_FRONT));
                 if (!LMConfig.FP_ARMS_WITH_ITEMS.get() && !eating) fist.y -= 0.7f * (1 - showing);
-                Arm.draw(ps, buf, light, p, right, fist, outer(afterSwing, s), hw);
+                Arm.draw(ps, buf, light, p, right, fist, outer(afterSwing, s));
                 // a show-off move with your other hand on it (running along a blade, polishing a head), if it's free
                 float[] off = hand(p, right) && !eating ? Flourish.offHand(partial) : null;
                 ItemStack other = right == (p.getMainArm() == HumanoidArm.RIGHT) ? p.getOffhandItem() : p.getMainHandItem();
