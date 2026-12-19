@@ -8,14 +8,15 @@ package com.lifelikemotion.client.fp;
 public final class Clips {
     private Clips() {}
 
-    /** sword, first of the combo: a flat swipe right to left across the screen, the blade laid over and pointing the way it goes */
+    /** sword, first of the combo: a flat swipe right to left across the screen, the blade laid over and pointing the way it
+     *  goes, finishing at mid height (not flat along the bottom of the screen) */
     public static final Clip SLASH_A = Clip.arm(
             0.00f, 0f, 0f, 0f, 0f, 0f, 0f, 0f,
             0.18f, -4f, 2f, -24f, 62f, 20f, 0f, -0.01f,
             0.28f, -5f, 2f, -26f, 64f, 20f, 0f, -0.01f,
-            0.40f, 6f, 0f, 14f, 68f, 22f, 0.06f, 0.02f,
-            0.50f, 12f, -2f, 38f, 72f, 22f, 0.06f, 0.05f,
-            0.60f, 14f, -2f, 42f, 74f, 22f, 0.05f, 0.05f,
+            0.37f, 6f, 0f, 14f, 68f, 22f, 0.06f, 0.02f,
+            0.46f, 12f, -2f, 38f, 70f, 22f, 0.06f, 0.10f,
+            0.60f, 14f, -2f, 42f, 71f, 22f, 0.05f, 0.10f,
             0.82f, -2f, 0f, -3f, -2f, -1f, 0f, 0f,
             1.00f, 0f, 0f, 0f, 0f, 0f, 0f, 0f);
 
@@ -25,8 +26,8 @@ public final class Clips {
             0.00f, 0f, 0f, 0f, 0f, 0f, 0f, 0f,
             0.22f, 24f, -2f, 18f, 30f, 20f, 0.04f, 0.06f,
             0.32f, 26f, -2f, 20f, 32f, 22f, 0.04f, 0.07f,
-            0.42f, 14f, -4f, 6f, 0f, 26f, 0.12f, 0.05f,
-            0.52f, 1f, -6f, -6f, -34f, 26f, 0.14f, 0.02f,
+            0.40f, 14f, -4f, 6f, 0f, 26f, 0.12f, 0.05f,
+            0.48f, 1f, -6f, -6f, -34f, 26f, 0.14f, 0.02f,
             0.62f, -2f, -6f, -8f, -42f, 24f, 0.12f, 0.01f,
             0.84f, 0f, 0f, -1f, -6f, 3f, 0.01f, 0f,
             1.00f, 0f, 0f, 0f, 0f, 0f, 0f, 0f);

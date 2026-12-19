@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.item.BlockItem;
@@ -40,10 +41,13 @@ public final class Arm {
     private Arm() {}
 
     /**
-     * the shoulder (x toward the arm's own side) and how big the arm is drawn. The shoulder sits low and close, so at
-     * rest the arm reaches up and out to the hand the way the game's own first-person arm does.
+     * the shoulder (x toward the arm's own side) and how big the arm is drawn. The shoulder sits low and back, a little
+     * behind the camera, so the forearm runs forward into the scene to the fist the way it does in a first-person
+     * game: you see the back of the forearm and the fist round the grip, and what is held stands up across it.
      */
-    public static float SX = 1.06f, SY = -1.0f, SZ = -0.32f, SCALE = 0.78f;
+    public static float SX = 0.90f, SY = -0.65f, SZ = 0.25f, SCALE = 0.78f;
+    /** how far the arm may be drawn out longer than it is (more stretches its skin and looks like a plank) */
+    public static float MAX_STRETCH = 1.5f;
 
     /** the game's own first-person arm's turn (model space to the hand's camera space) */
     static Quaternionf vanilla(float s) {
@@ -87,8 +91,20 @@ public final class Arm {
      * toward {@code outer} (where the back of the hand faces as the wrist turns).
      */
     static void draw(PoseStack ps, MultiBufferSource buf, int light, AbstractClientPlayer p, boolean right, Vector3f fist, Vector3f outer) {
+        draw(ps, buf, light, p, right, fist, outer, 1);
+    }
+
+    /**
+     * the shoulder low at the side and nearer the screen, for food brought up to your mouth: from behind you the arm
+     * would lie across the bottom of the screen and hide what you eat
+     */
+    public static float EX = 1.06f, EY = -1.0f, EZ = -0.32f;
+
+    /** as {@link #draw}, the shoulder {@code forward} (0..1) of the way from the eating shoulder to the usual one */
+    static void draw(PoseStack ps, MultiBufferSource buf, int light, AbstractClientPlayer p, boolean right, Vector3f fist, Vector3f outer,
+                     float forward) {
         float s = right ? 1 : -1;
-        Vector3f shoulder = new Vector3f(s * SX, SY, SZ);
+        Vector3f shoulder = new Vector3f(s * EX, EY, EZ).lerp(new Vector3f(s * SX, SY, SZ), forward);
         Vector3f y = new Vector3f(fist).sub(shoulder).normalize();          // down the arm, toward the fist
         Quaternionf qv = vanilla(s);
         Quaternionf q = new Quaternionf().rotationTo(qv.transform(new Vector3f(0, 1, 0)), y).mul(qv);
@@ -113,12 +129,15 @@ public final class Arm {
             ps.last().normal().set(ROOT_N);
             ps.translate(fist.x, fist.y, fist.z);
             ps.mulPose(q);
-            // long enough to reach back past the shoulder (off screen) wherever the fist goes
+            // long enough to reach back out of view wherever the fist goes, but never drawn out so far that its skin
+            // stretches into a plank (from back here the rest of it is behind you anyway)
             float reach = new Vector3f(fist).sub(shoulder).length() + 0.25f;
-            float stretch = Math.max(1, reach / (10.5f / 16f * SCALE));
+            float stretch = Mth.clamp(reach / (10.5f / 16f * SCALE), 1, MAX_STRETCH);
             ps.scale(SCALE, SCALE, SCALE);
             ps.scale(1, stretch, 1);
-            ps.translate(-cx / 16f, -8.5f / 16f, 0);                         // (the fist is the last few pixels)
+            // the fist is the last few pixels, and the arm ends just past it whatever the stretch (it used to run on
+            // past the grip by a stretched length, over the handle, so the item looked stuck through the arm)
+            ps.translate(-cx / 16f, -(10f - 2.2f / stretch) / 16f, 0);
             arm.setPos(0, 0, 0);
             arm.setRotation(0, 0, 0);
             sleeve.setPos(0, 0, 0);

@@ -91,6 +91,10 @@ public final class SwingFx {
             freezeTo = now + 2.2f;                                            // 110 ms of slow motion
             Camera.shake = Math.max(Camera.shake, 0.6f);
             Camera.kick(-18, 0, 0);
+        } else if (LMConfig.FP_HIT_PAUSE.get()) {
+            // without the camera's part, still a beat in the swing itself (75 ms), so the blade bites into what it hits
+            freezeFrom = now;
+            freezeTo = now + 1.5f;
         }
         var p = mc.player;
         if (p == null || target == null || k <= 0) return;
@@ -156,13 +160,16 @@ public final class SwingFx {
         if (w == null || u < w[0]) return;
         float from = Math.max(w[0], u - 0.26f), to = Math.min(u, w[1]);
         if (to - from < 0.01f) return;
-        int n = 12;
+        int n = 20;
         Vector3f[] tip = new Vector3f[n + 1], mid = new Vector3f[n + 1];
-        Vector3f t0 = pts.tip(), m0 = new Vector3f(pts.grip()).lerp(pts.tip(), 0.55f);
+        Vector3f t0 = pts.tip();
         for (int i = 0; i <= n; i++) {
             float ui = to - (to - from) * i / n;
             Matrix4f m = new Matrix4f(base).mul(clipMatrix(c.sample(ui), s, k)).mul(after);
             tip[i] = Arm.toRoot(m, t0.x, t0.y, t0.z);
+            // a crescent: wide at the blade, narrowing to a point at its tail (its inner edge slides out to the tip)
+            float f = i / (float) n;
+            Vector3f m0 = new Vector3f(pts.grip()).lerp(pts.tip(), 0.45f + 0.53f * f * f);
             mid[i] = Arm.toRoot(m, m0.x, m0.y, m0.z);
         }
         int[] col = trailColour(stack);
@@ -173,7 +180,9 @@ public final class SwingFx {
         Matrix4f m = ps.last().pose();
         VertexConsumer vc = buf.getBuffer(RenderType.debugQuads());
         for (int i = 0; i < n; i++) {
-            float a0 = (1 - i / (float) n) * 0.85f * fade, a1 = (1 - (i + 1) / (float) n) * 0.85f * fade;
+            // (bright at the blade, falling off smoothly behind it)
+            float f0 = 1 - i / (float) n, f1 = 1 - (i + 1) / (float) n;
+            float a0 = f0 * f0 * (3 - 2 * f0) * 0.9f * fade, a1 = f1 * f1 * (3 - 2 * f1) * 0.9f * fade;
             quad(vc, m, mid[i], tip[i], tip[i + 1], mid[i + 1], col, a0 * 0.25f, a0, a1, a1 * 0.25f);
         }
         ps.popPose();
