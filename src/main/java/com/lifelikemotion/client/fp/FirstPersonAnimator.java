@@ -240,7 +240,7 @@ public final class FirstPersonAnimator {
             Vector4f c = new Vector4f(gH, 1);
             ((Matrix4f) mpH[1]).transform(c);
             new Matrix4f(ps.last().pose()).invert().transform(c);
-            Clip.apply(ps, new float[]{0, 0, 0, HOLD_PITCH * hw, 0, HOLD_ROLL * hw}, s, 1, s * c.x, c.y, c.z);
+            Clip.apply(ps, new float[]{HOLD_X * hw, HOLD_Y * hw, 0, HOLD_PITCH * hw, 0, HOLD_ROLL * hw}, s, 1, s * c.x, c.y, c.z);
         }
         // a show-off move that throws the item: the hand stays where it is (and the fist closes round where the grip
         // was), the item flies on its own
@@ -299,7 +299,9 @@ public final class FirstPersonAnimator {
     }
 
     /** the ready grip's turn about the grip (degrees): the blade raised up out of the fist (pitch), and leant (roll) */
-    public static float HOLD_ROLL = 0, HOLD_PITCH = 25;
+    public static float HOLD_ROLL = 9, HOLD_PITCH = 20;
+    /** and the hand drawn in a little from the edge and down for it, so the guard stays on screen */
+    public static float HOLD_X = -0.07f, HOLD_Y = -0.05f;
     /** how much of the ready grip each hand shows (eased), the swing's share of the hand (0..1), and when it was last stepped */
     static final float[] holdW = {1, 1}, holdEnv = new float[2], holdT = {Float.NaN, Float.NaN};
 
