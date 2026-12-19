@@ -19,6 +19,8 @@ public final class LMConfig {
     public static final ForgeConfigSpec.DoubleValue FP_SWAY;
     public static final ForgeConfigSpec.DoubleValue FP_BOB;
     public static final ForgeConfigSpec.DoubleValue FP_SWING;
+    public static final ForgeConfigSpec.DoubleValue FP_FOLLOW;
+    public static final ForgeConfigSpec.BooleanValue FP_HIT_PAUSE;
     // body
     public static final ForgeConfigSpec.BooleanValue BODY_ENABLED;
     public static final ForgeConfigSpec.BooleanValue BODY_OTHER_PLAYERS;
@@ -37,7 +39,7 @@ public final class LMConfig {
                 .define("armHoldsItems", true);
         FP_BOTH_HANDS = b.comment("Both fists up when your hands are empty, and your free hand at the side of the screen")
                 .define("bothFistsUp", false);
-        FP_TRAILS = b.comment("A trail behind your blade when you swing").define("swingTrails", false);
+        FP_TRAILS = b.comment("A trail behind your blade when you swing").define("swingTrails", true);
         FP_CAMERA = b.comment("How much the camera kicks with your swings and shakes when you hit something, with sparks (0 = never)")
                 .defineInRange("cameraKick", 0.0, 0.0, 2.0);
         FP_IDLE_SHOW = b.comment("Also show off what you hold (twirls, tosses...) by itself when you stand still for a moment; the show-off key (Y) always works")
@@ -55,6 +57,9 @@ public final class LMConfig {
         FP_SWAY = b.comment("How much your hands lag behind when you look around and move").defineInRange("sway", 1.0, 0.0, 2.0);
         FP_BOB = b.comment("How much your hands bob when you walk, run and jump").defineInRange("bob", 1.0, 0.0, 2.0);
         FP_SWING = b.comment("How big swings, chops and punches are").defineInRange("swing", 1.0, 0.25, 2.0);
+        FP_FOLLOW = b.comment("Follow-through: how much what you hold trails behind your swings and whips through after them (0 = rigid)")
+                .defineInRange("followThrough", 1.0, 0.0, 2.0);
+        FP_HIT_PAUSE = b.comment("A short pause in the swing when it hits something, so the hit has weight").define("hitPause", true);
         b.pop();
 
         b.comment("Body: how players move in third person").push("body");

@@ -223,6 +223,9 @@ public final class FirstPersonAnimator {
             new Matrix4f(ps.last().pose()).invert().transform(c);
             eat(ps, p, s, stack, kind, partial, new Vector3f(c.x, c.y, c.z));
         }
+        // what is held trails behind the hand's swing and whips through after it (see Follow)
+        int fh = hand(p, right) ? 0 : 1;
+        Follow.apply(ps, fh, q, pre[fh], preW[fh], q == null ? null : lastClip[fh], s, partial);
         wrist(ps, p, s, kind, partial);
         float size = size(kind);
         // a show-off move that throws the item: the hand stays where it is (and the fist closes round where the grip
