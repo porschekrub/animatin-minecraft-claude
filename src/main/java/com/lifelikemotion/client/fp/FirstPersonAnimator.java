@@ -275,6 +275,9 @@ public final class FirstPersonAnimator {
             } else {
                 Vector3f g = pts.grip();
                 Vector3f fist = Arm.toRoot(handModel, g.x, g.y, g.z);
+                // the fist closes round the handle from the front: drawn a little toward you, so the hand covers the
+                // grip and the handle runs out behind it (above and below), instead of the handle poking through the hand
+                fist.add(new Vector3f(fist).negate().normalize().mul(GRIP_FRONT));
                 if (!LMConfig.FP_ARMS_WITH_ITEMS.get() && !eating) fist.y -= 0.7f * (1 - showing);
                 Arm.draw(ps, buf, light, p, right, fist, outer(afterSwing, s), hw);
                 // a show-off move with your other hand on it (running along a blade, polishing a head), if it's free
@@ -302,6 +305,8 @@ public final class FirstPersonAnimator {
     public static float HOLD_ROLL = 9, HOLD_PITCH = 20;
     /** and the hand drawn in a little from the edge and down for it, so the guard stays on screen */
     public static float HOLD_X = -0.07f, HOLD_Y = -0.05f;
+    /** how far in front of the handle the fist sits (blocks, toward you) */
+    public static float GRIP_FRONT = 0.09f;
     /** how much of the ready grip each hand shows (eased), the swing's share of the hand (0..1), and when it was last stepped */
     static final float[] holdW = {1, 1}, holdEnv = new float[2], holdT = {Float.NaN, Float.NaN};
 
