@@ -162,6 +162,7 @@ public final class Motion {
 
     // ------------------------------------------------------------ per frame: hands lag behind when you look around
     public static float lagYaw, lagPitch, velYaw, velPitch;
+    static float aimYaw, aimPitch;
     /** the hands' landing spring: an offset (blocks) that dips and bounces back */
     public static float landPos, landVel;
     static float landKick;
@@ -192,10 +193,19 @@ public final class Motion {
         landKick = 0;
         landVel += (-landPos * 160 - landVel * 13) * dt;
         landPos += landVel * dt;
-        float k = 70, d = 8.5f;
-        velYaw += ((tYaw - lagYaw) * k - velYaw * d) * dt;
-        velPitch += ((tPitch - lagPitch) * k - velPitch * d) * dt;
-        lagYaw += velYaw * dt;
-        lagPitch += velPitch * dt;
+        // (the mouse's turn speed jumps about from frame to frame, so smooth what the spring chases first; and damp it
+        // a bit more than before: one soft overshoot rather than a wobble)
+        float f = 1 - (float) Math.exp(-dt / 0.045f);
+        aimYaw += (tYaw - aimYaw) * f;
+        aimPitch += (tPitch - aimPitch) * f;
+        float k = 70, d = 11.5f;
+        int steps = dt > 0.02f ? 2 : 1;
+        float h = dt / steps;
+        for (int i = 0; i < steps; i++) {
+            velYaw += ((aimYaw - lagYaw) * k - velYaw * d) * h;
+            velPitch += ((aimPitch - lagPitch) * k - velPitch * d) * h;
+            lagYaw += velYaw * h;
+            lagPitch += velPitch * h;
+        }
     }
 }

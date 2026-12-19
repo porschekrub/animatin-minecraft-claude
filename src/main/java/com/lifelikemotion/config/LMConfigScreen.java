@@ -37,6 +37,7 @@ public class LMConfigScreen extends Screen {
             new Row(1, null, "Sway", "How much your hands lag when you look around", LMConfig.FP_SWAY),
             new Row(1, null, "Bob", "How much your hands bob when you walk, run and jump", LMConfig.FP_BOB),
             new Row(1, null, "Swing size", "How big slashes, chops and punches are", LMConfig.FP_SWING),
+            new Row(1, null, "3D items", "Hold 3D models of swords, tools and food (the Lifelike 3D Items pack)", LMConfig.ITEMS_3D_ENABLED),
             new Row(1, null, "Camera kick", "The camera kicks with swings and shakes on hits", LMConfig.FP_CAMERA),
             new Row(2, "Body", "Body animations", "Lively movement in third person", LMConfig.BODY_ENABLED),
             new Row(2, null, "Other players too", "Animate other players as well", LMConfig.BODY_OTHER_PLAYERS),
@@ -126,5 +127,6 @@ public class LMConfigScreen extends Screen {
     public void onClose() {
         LMConfig.SPEC.save();
         minecraft.setScreen(parent);
+        com.lifelikemotion.client.Packs.sync();
     }
 }

@@ -6,7 +6,8 @@ import net.minecraft.util.Mth;
 
 /**
  * A first-person animation: keyframes of where the item (or fist) is, in 0..1 of the swing, joined by a smooth spline
- * so it moves in curves (wind-up, fast strike, overshoot, settle) rather than straight lines between poses.
+ * so it moves in curves (wind-up, fast strike, overshoot, settle) rather than straight lines between poses. The spline
+ * is monotone: between two keys it never overshoots them, so a held pose stays still and a strike never wobbles back.
  * A pose is {x, y, z, pitch, yaw, roll}: x toward the hand's own side, y up, z toward the camera; pitch + tips the item
  * forward/down, yaw + turns it in across the screen, roll + leans it in toward the middle. All are mirrored for the
  * left hand. Times must start at 0 and end at 1 (both normally the rest pose).
@@ -14,6 +15,8 @@ import net.minecraft.util.Mth;
 public final class Clip {
     final float[] times;
     final float[][] poses;
+    /** slope at each key, per channel (per unit of u) */
+    final float[][] slopes;
     /** an arm swing (see {@link #arm}) rather than a pose about the hand */
     public final boolean arm;
 
@@ -21,6 +24,40 @@ public final class Clip {
         this.times = times;
         this.poses = poses;
         this.arm = arm;
+        this.slopes = slopes(times, poses);
+        this.loopSlope = loopSlope(times, poses);
+    }
+
+    /** the slope at the rest pose when the clip plays round and round (the last key flowing on into the first) */
+    final float[] loopSlope;
+
+    static float[] loopSlope(float[] t, float[][] p) {
+        int n = t.length, nc = p[0].length;
+        float[] m = new float[nc];
+        if (n < 3) return m;
+        float h0 = Math.max(t[n - 1] - t[n - 2], 1e-4f), h1 = Math.max(t[1] - t[0], 1e-4f);
+        for (int c = 0; c < nc; c++) {
+            float d0 = (p[n - 1][c] - p[n - 2][c]) / h0, d1 = (p[1][c] - p[0][c]) / h1;
+            m[c] = d0 * d1 <= 0 ? 0 : 3 * (h0 + h1) / ((2 * h1 + h0) / d0 + (h1 + 2 * h0) / d1);
+        }
+        return m;
+    }
+
+    /**
+     * Fritsch-Butland slopes: zero at the ends (the clip starts and stops at rest), zero at a key where the motion turns
+     * round, and otherwise a weighted harmonic mean of the two neighbouring slopes, which keeps each segment monotone.
+     */
+    static float[][] slopes(float[] t, float[][] p) {
+        int n = t.length, nc = p[0].length;
+        float[][] m = new float[n][nc];
+        for (int k = 1; k < n - 1; k++) {
+            float h0 = Math.max(t[k] - t[k - 1], 1e-4f), h1 = Math.max(t[k + 1] - t[k], 1e-4f);
+            for (int c = 0; c < nc; c++) {
+                float d0 = (p[k][c] - p[k - 1][c]) / h0, d1 = (p[k + 1][c] - p[k][c]) / h1;
+                m[k][c] = d0 * d1 <= 0 ? 0 : 3 * (h0 + h1) / ((2 * h1 + h0) / d0 + (h1 + 2 * h0) / d1);
+            }
+        }
+        return m;
     }
 
     /** of(t0, x,y,z,pitch,yaw,roll,  t1, ...) */
@@ -70,25 +107,32 @@ public final class Clip {
                 .translate(-s * WX, -WY, -WZ);
     }
 
-    /** The pose at time u (0..1): a Catmull-Rom spline through the keyframes (times may be uneven). */
+    /** The pose at time u (0..1): a monotone cubic through the keyframes (times may be uneven). */
     public float[] sample(float u) {
+        return sample(u, false, false);
+    }
+
+    /**
+     * As {@link #sample(float)}, for a clip played in a loop: {@code fromLoop} when this round follows another (it
+     * leaves the rest pose still moving), {@code intoLoop} when another round follows (it passes through rest
+     * without stopping).
+     */
+    public float[] sample(float u, boolean fromLoop, boolean intoLoop) {
         u = Mth.clamp(u, 0, 1);
         int i = 0;
         while (i < times.length - 2 && u > times[i + 1]) i++;
-        int i0 = Math.max(i - 1, 0), i2 = Math.min(i + 1, times.length - 1), i3 = Math.min(i + 2, times.length - 1);
-        float t1 = times[i], t2 = times[i2];
-        float span = Math.max(t2 - t1, 1e-4f);
-        float x = (u - t1) / span;
+        int j = Math.min(i + 1, times.length - 1);
+        float span = Math.max(times[j] - times[i], 1e-4f);
+        float x = Mth.clamp((u - times[i]) / span, 0, 1);
         float x2 = x * x, x3 = x2 * x;
         float h00 = 2 * x3 - 3 * x2 + 1, h10 = x3 - 2 * x2 + x, h01 = -2 * x3 + 3 * x2, h11 = x3 - x2;
         int nc = poses[0].length;
         float[] out = new float[nc];
+        int last = times.length - 1;
         for (int c = 0; c < nc; c++) {
-            float p0 = poses[i0][c], p1 = poses[i][c], p2 = poses[i2][c], p3 = poses[i3][c];
-            // tangents scaled to this segment's length (keeps uneven spacing smooth)
-            float m1 = i0 == i ? 0 : (p2 - p0) / Math.max(times[i2] - times[i0], 1e-4f) * span;
-            float m2 = i3 == i2 ? 0 : (p3 - p1) / Math.max(times[i3] - times[i], 1e-4f) * span;
-            out[c] = h00 * p1 + h10 * m1 + h01 * p2 + h11 * m2;
+            float mi = i == 0 && fromLoop ? loopSlope[c] : slopes[i][c];
+            float mj = j == last && intoLoop ? loopSlope[c] : slopes[j][c];
+            out[c] = h00 * poses[i][c] + h10 * mi * span + h01 * poses[j][c] + h11 * mj * span;
         }
         return out;
     }

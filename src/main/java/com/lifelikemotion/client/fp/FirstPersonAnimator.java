@@ -141,8 +141,9 @@ public final class FirstPersonAnimator {
         float phase = Mth.lerp(partial, p.walkDistO, p.walkDist) * Mth.PI;
         float amt = walk * bobK * (1 + sprint * 0.8f) * aim;
         float ly = Motion.lagYaw * aim, lp = Motion.lagPitch * aim;
-        // each step: a bouncy dip (sharp at the footfall, round at the top) and a sway from side to side
-        float dip = (float) Math.pow(Math.abs(Mth.cos(phase)), 0.7);
+        // each step: a dip and a sway from side to side
+        // (cos² rather than |cos|: the same rhythm, but round at the footfall too, so no jolt each step)
+        float dip = 0.5f + 0.5f * Mth.cos(2 * phase);
         float sway = Mth.sin(phase);
         // slides: trailing the camera, the step, the jump, the landing spring, sneaking, breathing, treading water
         ps.translate(-ly * 0.0018f + sway * 0.022f * amt,
@@ -173,7 +174,7 @@ public final class FirstPersonAnimator {
         float t = Motion.ticks + partial;
         ps.translate(0, Mth.sin(t * 0.09f + (right ? 0 : 1.7f)) * 0.006f, 0);
         float[] q = swing(p, hand(p, right), ItemKind.EMPTY, partial);
-        if (q != null) applySwing(ps, q, s, k);
+        if (q != null) applySwing(ps, hand(p, right) ? 0 : 1, q, s, k);
         Matrix4f m = ps.last().pose();
         Vector3f fist = Arm.toRoot(m, 0, 0, 0);
         Arm.draw(ps, buf, light, p, right, fist, outer(m, s));
@@ -208,7 +209,7 @@ public final class FirstPersonAnimator {
         ps.translate(s * HX, HY, HZ);
         Matrix4f base = new Matrix4f(ps.last().pose());
         float[] q = eating ? null : swing(p, hand(p, right), kind, partial);
-        if (q != null) applySwing(ps, q, s, k);
+        if (q != null) applySwing(ps, hand(p, right) ? 0 : 1, q, s, k);
         Matrix4f afterSwing = new Matrix4f(ps.last().pose());
         if (eating) {
             // (the item's middle, here: eating moves and turns it about that)
@@ -264,9 +265,10 @@ public final class FirstPersonAnimator {
                 ItemStack other = right == (p.getMainArm() == HumanoidArm.RIGHT) ? p.getOffhandItem() : p.getMainHandItem();
                 if (off != null && other.isEmpty()) {
                     Vector3f along = new Vector3f(pts.grip()).lerp(pts.tip(), 0.12f + 0.88f * off[0]);
-                    Vector3f at = Arm.toRoot(model, along.x, along.y, along.z).add(0, -0.03f, 0.035f);
-                    // (it comes in from below its own side of the screen)
-                    Vector3f from = new Vector3f(-s * 0.55f, -0.75f, -0.55f);
+                    // (the palm under the item and a little behind it, so neither the hand nor the arm hides what is shown)
+                    Vector3f at = Arm.toRoot(model, along.x, along.y, along.z).add(0, -0.16f, -0.10f);
+                    // (it comes in from below its own side of the screen, steeply, so the forearm stays low)
+                    Vector3f from = new Vector3f(-s * 0.62f, -1.05f, -0.62f);
                     Arm.draw(ps, buf, light, p, !right, from.lerp(at, off[1]), Arm.restOuter(-s));
                 }
             }
@@ -294,7 +296,7 @@ public final class FirstPersonAnimator {
         float walk = Motion.lerp(Motion.walkO, Motion.walk, partial) * (float) (double) LMConfig.FP_BOB.get();
         float phase = Mth.lerp(partial, p.walkDistO, p.walkDist) * Mth.PI;
         float roll = (-Motion.lagYaw * 1.5f + Mth.sin(phase) * 5 * walk) * loose * sway;
-        float pitch = (-Motion.lagPitch * 1.1f + Math.abs(Mth.cos(phase)) * 5 * walk) * loose * sway;
+        float pitch = (-Motion.lagPitch * 1.1f + (0.5f + 0.5f * Mth.cos(2 * phase)) * 5 * walk) * loose * sway;
         ps.mulPose(Axis.ZP.rotationDegrees(roll));
         ps.mulPose(Axis.XP.rotationDegrees(pitch));
     }
@@ -309,11 +311,39 @@ public final class FirstPersonAnimator {
         if (q.length == 7) ps.mulPoseMatrix(Clip.armMatrix(q, s, k, HX, HY, HZ));
         else Clip.apply(ps, q, s, k, 0, 0, 0);
     }
+
+    /** this hand's swing, after what is left of the last one when the two are of different kinds (see {@link #swing}) */
+    static void applySwing(PoseStack ps, int h, float[] q, float s, float k) {
+        if (preW[h] > 0.001f) applySwing(ps, pre[h], s, k * preW[h]);
+        applySwing(ps, q, s, k);
+    }
+
+    /** how long a new swing takes to flow out of where the last one left the hand (ticks) */
+    static final float BLEND = 3.2f;
+    /** what is left of the last swing while a new one of another kind starts: its pose, and how much of it */
+    static final float[][] pre = {new float[7], new float[7]};
+    static final float[] preW = new float[2];
+    static final long[] seenMine = {Long.MIN_VALUE, Long.MIN_VALUE};
     static final float[] fromAt = {-1000, -1000};
 
     /** the mining loop's length for a clip (ticks) */
     static int loopTicks(Clip c) {
         return c == Clips.CHOP ? 10 : c == Clips.DIG || c == Clips.TILL ? 9 : Clips.ticks(c);
+    }
+
+    /** a new swing starts: remember where the last one left the hand, to blend out of it */
+    static void from(int h, float at) {
+        System.arraycopy(lastPose[h], 0, fromPose[h], 0, 7);
+        fromArm[h] = lastArm[h];
+        // (if the last one was still fading another kind out, keep the more visible of the two)
+        if (preW[h] > 0.5f) {
+            System.arraycopy(pre[h], 0, fromPose[h], 0, pre[h].length);
+            if (pre[h].length < 7) fromPose[h][6] = 0;
+            fromArm[h] = pre[h].length == 7;
+        }
+        fromAt[h] = at;
+        lastU[h] = 0;
+        lastClip[h] = null;
     }
 
     /** the clip each hand is playing and how far in it is (for the trail and the strike) */
@@ -335,6 +365,7 @@ public final class FirstPersonAnimator {
             Clip c = testClip != null ? testClip : clipFor(kind);
             lastClip[h] = c;
             lastU[h] = testSwing;
+            preW[h] = 0;
             return c.sample(testSwing);
         }
         float[] q = null;
@@ -347,8 +378,14 @@ public final class FirstPersonAnimator {
             long end = Motion.mining ? Long.MAX_VALUE
                     : Motion.mineStart + (long) Math.ceil((Motion.mineStop - Motion.mineStart) / (double) n) * n;
             if (now < end) {
+                if (seenMine[h] != Motion.mineStart) {
+                    // starting to mine: flow out of whatever the hand was doing
+                    seenMine[h] = Motion.mineStart;
+                    from(h, Motion.mineStart);
+                }
                 u = (a % n) / n;
-                q = c.sample(u);
+                // (round and round without stopping at rest between strokes; the first and the last ease in and out)
+                q = c.sample(u, a >= n, Motion.mineStart + a - a % n + n < end - 0.01f);
                 playing = c;
             }
         }
@@ -364,19 +401,25 @@ public final class FirstPersonAnimator {
                 if (seenStart[h] != Motion.swingStart) {
                     // a new swing: blend out of wherever the last one left the hand
                     seenStart[h] = Motion.swingStart;
-                    System.arraycopy(lastPose[h], 0, fromPose[h], 0, 7);
-                    fromArm[h] = lastArm[h];
-                    fromAt[h] = Motion.swingStart;
-                    lastU[h] = 0;
-                    lastClip[h] = null;
+                    from(h, Motion.swingStart);
                 }
                 u = age / n;
                 q = c.sample(u);
                 playing = c;
-                float b = Mth.clamp((now - fromAt[h]) / 2.5f, 0, 1);
-                b = b * b * (3 - 2 * b);
-                // (blends only between swings of the same kind; the arm's own swings flow into each other)
-                if (fromArm[h] == c.arm) for (int i = 0; i < q.length; i++) q[i] = Mth.lerp(b, fromPose[h][i], q[i]);
+            }
+        }
+        preW[h] = 0;
+        if (q != null) {
+            // flow out of where the last swing (or the mining loop) left the hand: the same kind blends pose to pose;
+            // another kind keeps what is left of the old pose underneath the new swing and fades it out
+            float b = Mth.clamp((now - fromAt[h]) / BLEND, 0, 1);
+            b = b * b * b * (b * (b * 6 - 15) + 10);
+            if (b < 1) {
+                if (fromArm[h] == playing.arm) for (int i = 0; i < q.length; i++) q[i] = Mth.lerp(b, fromPose[h][i], q[i]);
+                else {
+                    pre[h] = java.util.Arrays.copyOf(fromPose[h], fromArm[h] ? 7 : 6);
+                    preW[h] = 1 - b;
+                }
             }
         }
         if (q == null) {
