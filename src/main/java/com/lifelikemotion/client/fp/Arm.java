@@ -118,7 +118,9 @@ public final class Arm {
             float stretch = Math.max(1, reach / (10.5f / 16f * SCALE));
             ps.scale(SCALE, SCALE, SCALE);
             ps.scale(1, stretch, 1);
-            ps.translate(-cx / 16f, -8.5f / 16f, 0);                         // (the fist is the last few pixels)
+            // the fist is the last few pixels, and the arm ends just past it whatever the stretch (it used to run on
+            // past the grip by a stretched length, over the handle, so the item looked stuck through the arm)
+            ps.translate(-cx / 16f, -(10f - 2.2f / stretch) / 16f, 0);
             arm.setPos(0, 0, 0);
             arm.setRotation(0, 0, 0);
             sleeve.setPos(0, 0, 0);

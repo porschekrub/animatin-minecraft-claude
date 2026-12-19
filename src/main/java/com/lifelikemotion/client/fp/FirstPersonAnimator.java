@@ -298,8 +298,8 @@ public final class FirstPersonAnimator {
         }
     }
 
-    /** the ready grip's turn about the grip (degrees): leant upright (roll) and tipped a little away from you (pitch) */
-    public static float HOLD_ROLL = -40, HOLD_PITCH = 14;
+    /** the ready grip's turn about the grip (degrees): leant upright (roll) and its tip tipped away from you, into the scene (pitch) */
+    public static float HOLD_ROLL = -36, HOLD_PITCH = -16;
     /** how much of the ready grip each hand shows (eased), the swing's share of the hand (0..1), and when it was last stepped */
     static final float[] holdW = {1, 1}, holdEnv = new float[2], holdT = {Float.NaN, Float.NaN};
 
