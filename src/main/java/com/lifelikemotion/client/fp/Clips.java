@@ -41,52 +41,51 @@ public final class Clips {
             0.82f, -1, 0, 0, 0, -1, -0.01f, 0,
             1.00f, 0, 0, 0, 0, 0, 0, 0);
 
-    /** an axe at work (a loop while the wood breaks): cocked back over the shoulder, then the arm drives forward and
-     *  down into the trunk, the blade biting edge first (not slapped flat across the screen), a jolt, and
-     *  wrenched back out */
+    /** an axe at work (a loop while the wood breaks): cocked back over the shoulder, then the arm swings in across the
+     *  screen so the blade lands on the trunk right where you are looking (the crosshair), a jolt, and wrenched back out */
     public static final Clip CHOP = Clip.arm(
             0.00f, 0f, 0f, 0f, 0f, 0f, 0f, 0f,
-            0.28f, -2f, 4f, 10f, -24f, 20f, -0.01f, 0.09f,
-            0.40f, -2f, 5f, 10f, -26f, 21f, -0.01f, 0.095f,
-            0.54f, 2f, -4f, 10f, 8f, -12f, 0.07f, -0.04f,
-            0.60f, 2f, -5f, 10f, 9f, -14f, 0.075f, -0.05f,
-            0.70f, 1f, -3f, 8f, 4f, -4f, 0.05f, -0.02f,
-            0.84f, 0f, -1f, 2f, 0f, 0f, 0.01f, 0f,
+            0.28f, -3f, 3f, 8f, -28f, 12f, -0.01f, 0.045f,
+            0.40f, -4f, 3f, 10f, -30f, 11f, -0.02f, 0.05f,
+            0.52f, 20f, 0f, 30f, -4f, -4f, 0.1f, 0.09f,
+            0.58f, 21f, -1f, 31f, -4f, -7f, 0.11f, 0.08f,
+            0.70f, 16f, 2f, 24f, -10f, 2f, 0.07f, 0.1f,
+            0.84f, 4f, 1f, 6f, -4f, 2f, 0.02f, 0.02f,
             1.00f, 0f, 0f, 0f, 0f, 0f, 0f, 0f);
 
-    /** a pickaxe at work (a loop while the block breaks): the head heaved up and back, then driven point first into
-     *  the block in front of you (the whole arm comes straight down from high above and pushes forward, the head
-     *  tipping only a little and never turned away from you, so you see it fall onto the block and bite; not a swat
-     *  across), a jolt as it bites, a pry to work it loose, and up again */
+    /** a pickaxe at work (a loop while the block breaks): heaved up and back over the shoulder, then swung down and in so
+     *  the point lands on the block at the crosshair, the face of the pick turned to you so you see it strike, a jolt
+     *  as it bites, a bounce back off the stone, and up again */
     public static final Clip MINE = Clip.arm(
             0.00f, 0f, 0f, 0f, 0f, 0f, 0f, 0f,
-            0.30f, 6f, 6f, 6f, 0f, 30f, 0f, 0.12f,
-            0.38f, 6f, 7f, 6f, 0f, 32f, 0f, 0.125f,
-            0.50f, 0f, -6f, 8f, 0f, -12f, 0.06f, -0.06f,
-            0.56f, 0f, -7f, 8f, 0f, -14f, 0.065f, -0.07f,
-            0.68f, 0f, -4f, 6f, -4f, -2f, 0.04f, -0.03f,
-            0.82f, 0f, -1f, 2f, -1f, 0f, 0.01f, 0f,
+            0.30f, -4f, 4f, 5f, -20f, 22f, 0f, 0.045f,
+            0.38f, -5f, 5f, 5f, -22f, 24f, 0f, 0.05f,
+            0.50f, 20f, 0f, 30f, -10f, -4f, 0.1f, 0.09f,
+            0.56f, 21f, -1f, 31f, -10f, -7f, 0.11f, 0.08f,
+            0.68f, 16f, 2f, 24f, -12f, 4f, 0.07f, 0.1f,
+            0.84f, 4f, 1f, 6f, -4f, 2f, 0.02f, 0.02f,
             1.00f, 0f, 0f, 0f, 0f, 0f, 0f, 0f);
 
-    /** a shovel at work: lifted, the blade driven down and in, pushed deeper, levered back so the blade tips up with
-     *  its load, and the load lifted away */
+    /** a shovel at work: lifted, the blade driven into the block at the crosshair and pushed deeper, then levered up
+     *  with its load and lifted away */
     public static final Clip DIG = Clip.arm(
             0.00f, 0f, 0f, 0f, 0f, 0f, 0f, 0f,
-            0.22f, 0f, 4f, 4f, -6f, 16f, -0.03f, 0.08f,
-            0.42f, 0f, -10f, 6f, 0f, -14f, 0.08f, -0.1f,
-            0.50f, 0f, -11f, 6f, 0f, -16f, 0.09f, -0.11f,
-            0.66f, 0f, -3f, 4f, -6f, 12f, 0.03f, -0.02f,
-            0.78f, -2f, 2f, 2f, -10f, 18f, 0f, 0.05f,
+            0.22f, -2f, 4f, 2f, -8f, 14f, -0.03f, 0.06f,
+            0.42f, 18f, -4f, 26f, -6f, -14f, 0.12f, 0.05f,
+            0.50f, 19f, -5f, 27f, -6f, -17f, 0.13f, 0.04f,
+            0.66f, 14f, 2f, 20f, -14f, 16f, 0.06f, 0.08f,
+            0.80f, 4f, 3f, 6f, -12f, 18f, 0.01f, 0.06f,
             1.00f, 0f, 0f, 0f, 0f, 0f, 0f, 0f);
 
-    /** a hoe at work: raised, struck down blade first into the ground, then dragged back toward you through the soil */
+    /** a hoe at work: raised, struck down so the blade lands on the block at the crosshair, then dragged back toward you
+     *  through the soil */
     public static final Clip TILL = Clip.arm(
             0.00f, 0f, 0f, 0f, 0f, 0f, 0f, 0f,
-            0.24f, 4f, 6f, 6f, -10f, 28f, -0.01f, 0.1f,
-            0.42f, 0f, -8f, 8f, 0f, -14f, 0.06f, -0.08f,
-            0.48f, 0f, -9f, 8f, 0f, -16f, 0.065f, -0.09f,
-            0.66f, 0f, -6f, 6f, 0f, -12f, -0.06f, -0.1f,
-            0.82f, 0f, -1f, 2f, 0f, -3f, -0.02f, -0.01f,
+            0.24f, 0f, 4f, 4f, -14f, 24f, -0.02f, 0.05f,
+            0.42f, 20f, 0f, 30f, -10f, -4f, 0.1f, 0.08f,
+            0.48f, 21f, -1f, 31f, -10f, -7f, 0.11f, 0.07f,
+            0.66f, 12f, -6f, 18f, -10f, -8f, -0.04f, 0f,
+            0.82f, 3f, -1f, 4f, -2f, -2f, -0.01f, 0f,
             1.00f, 0f, 0f, 0f, 0f, 0f, 0f, 0f);
 
     /** empty hand: a short cock back, a snappy jab at the crosshair, a beat, back */
