@@ -46,46 +46,47 @@ public final class Clips {
      *  wrenched back out */
     public static final Clip CHOP = Clip.arm(
             0.00f, 0f, 0f, 0f, 0f, 0f, 0f, 0f,
-            0.28f, -3f, 3f, 8f, -28f, 12f, -0.01f, 0.045f,
-            0.40f, -4f, 3f, 10f, -30f, 11f, -0.02f, 0.05f,
-            0.54f, 10f, -4f, -14f, 8f, -10f, 0.08f, -0.03f,
-            0.60f, 11f, -5f, -15f, 9f, -12f, 0.085f, -0.04f,
-            0.70f, 8f, -2f, -10f, 4f, -4f, 0.05f, 0f,
-            0.84f, 2f, 0f, -3f, 0f, -1f, 0.01f, 0f,
+            0.28f, -2f, 4f, 10f, -24f, 20f, -0.01f, 0.09f,
+            0.40f, -2f, 5f, 10f, -26f, 21f, -0.01f, 0.095f,
+            0.54f, 2f, -4f, 10f, 8f, -12f, 0.07f, -0.04f,
+            0.60f, 2f, -5f, 10f, 9f, -14f, 0.075f, -0.05f,
+            0.70f, 1f, -3f, 8f, 4f, -4f, 0.05f, -0.02f,
+            0.84f, 0f, -1f, 2f, 0f, 0f, 0.01f, 0f,
             1.00f, 0f, 0f, 0f, 0f, 0f, 0f, 0f);
 
     /** a pickaxe at work (a loop while the block breaks): the head heaved up and back, then driven point first into
-     *  the block in front of you (the whole arm drops and pushes forward, in toward the middle, while the head tips
-     *  only a little, so it stays standing up out of the fist where you can see it bite; not a swat across), a jolt as it bites, a pry to work it loose, and up again */
+     *  the block in front of you (the whole arm comes straight down from high above and pushes forward, the head
+     *  tipping only a little and never turned away from you, so you see it fall onto the block and bite; not a swat
+     *  across), a jolt as it bites, a pry to work it loose, and up again */
     public static final Clip MINE = Clip.arm(
             0.00f, 0f, 0f, 0f, 0f, 0f, 0f, 0f,
-            0.26f, -3f, 3f, 4f, -18f, 20f, 0f, 0.04f,
-            0.38f, -4f, 4f, 5f, -20f, 22f, 0f, 0.045f,
-            0.50f, 10f, -6f, -12f, 2f, -10f, 0.08f, -0.04f,
-            0.56f, 11f, -7f, -13f, 2f, -12f, 0.085f, -0.05f,
-            0.66f, 8f, -3f, -10f, -2f, -4f, 0.05f, -0.01f,
-            0.80f, 2f, 0f, -3f, -1f, 0f, 0.01f, 0f,
+            0.30f, 6f, 6f, 6f, 0f, 30f, 0f, 0.12f,
+            0.38f, 6f, 7f, 6f, 0f, 32f, 0f, 0.125f,
+            0.50f, 0f, -6f, 8f, 0f, -12f, 0.06f, -0.06f,
+            0.56f, 0f, -7f, 8f, 0f, -14f, 0.065f, -0.07f,
+            0.68f, 0f, -4f, 6f, -4f, -2f, 0.04f, -0.03f,
+            0.82f, 0f, -1f, 2f, -1f, 0f, 0.01f, 0f,
             1.00f, 0f, 0f, 0f, 0f, 0f, 0f, 0f);
 
     /** a shovel at work: lifted, the blade driven down and in, pushed deeper, levered back so the blade tips up with
      *  its load, and the load lifted away */
     public static final Clip DIG = Clip.arm(
             0.00f, 0f, 0f, 0f, 0f, 0f, 0f, 0f,
-            0.22f, -2f, 4f, 2f, -8f, 14f, -0.03f, 0.06f,
-            0.42f, 8f, -8f, -10f, 0f, -12f, 0.08f, -0.08f,
-            0.50f, 9f, -9f, -11f, 0f, -14f, 0.09f, -0.09f,
-            0.66f, 4f, -2f, -6f, -6f, 10f, 0.03f, 0f,
-            0.78f, -2f, 2f, -2f, -10f, 16f, 0f, 0.05f,
+            0.22f, 0f, 4f, 4f, -6f, 16f, -0.03f, 0.08f,
+            0.42f, 0f, -10f, 6f, 0f, -14f, 0.08f, -0.1f,
+            0.50f, 0f, -11f, 6f, 0f, -16f, 0.09f, -0.11f,
+            0.66f, 0f, -3f, 4f, -6f, 12f, 0.03f, -0.02f,
+            0.78f, -2f, 2f, 2f, -10f, 18f, 0f, 0.05f,
             1.00f, 0f, 0f, 0f, 0f, 0f, 0f, 0f);
 
     /** a hoe at work: raised, struck down blade first into the ground, then dragged back toward you through the soil */
     public static final Clip TILL = Clip.arm(
             0.00f, 0f, 0f, 0f, 0f, 0f, 0f, 0f,
-            0.24f, 0f, 4f, 4f, -14f, 24f, -0.02f, 0.05f,
-            0.42f, 10f, -6f, -12f, 0f, -12f, 0.07f, -0.05f,
-            0.48f, 11f, -7f, -13f, 0f, -14f, 0.075f, -0.06f,
-            0.66f, 6f, -4f, -8f, 0f, -10f, -0.06f, -0.07f,
-            0.82f, 2f, 0f, -3f, 0f, -4f, -0.02f, -0.01f,
+            0.24f, 4f, 6f, 6f, -10f, 28f, -0.01f, 0.1f,
+            0.42f, 0f, -8f, 8f, 0f, -14f, 0.06f, -0.08f,
+            0.48f, 0f, -9f, 8f, 0f, -16f, 0.065f, -0.09f,
+            0.66f, 0f, -6f, 6f, 0f, -12f, -0.06f, -0.1f,
+            0.82f, 0f, -1f, 2f, 0f, -3f, -0.02f, -0.01f,
             1.00f, 0f, 0f, 0f, 0f, 0f, 0f, 0f);
 
     /** empty hand: a short cock back, a snappy jab at the crosshair, a beat, back */
